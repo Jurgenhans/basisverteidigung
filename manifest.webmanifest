@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Basisverteidigung",
   "short_name": "Basis",
-  "description": "Tower-Defense-Spiel mit acht Türmen, drei Leveln, Endlos-Modus und Sturmlauf.",
+  "description": "Tower-Defense-Spiel mit acht Türmen (bis Stufe 30), drei Leveln, Endlos-Modus, Sturmlauf und Marathon (200 Wellen) auf vier Karten.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -160,11 +160,11 @@ cv.width = W * S; cv.height = H * S;
 
 /* ---------- Daten ---------- */
 var LEVELS = [
-  { name: 'Erster Kontakt', note: 'Lange Schlangenstrecke. Gut zum Üben.', hpMul: 1, start: 150,
+  { theme: 'forest', name: 'Erster Kontakt', note: 'Lange Schlangenstrecke. Gut zum Üben.', hpMul: 1, start: 150,
     path: [[-1,1],[9,1],[9,3],[2,3],[2,6],[12,6]] },
-  { name: 'Zickzack-Tal', note: 'Viele Kurven und härtere Gegner.', hpMul: 1.35, start: 180,
+  { theme: 'desert', name: 'Zickzack-Tal', note: 'Viele Kurven und härtere Gegner.', hpMul: 1.35, start: 180,
     path: [[-1,6],[3,6],[3,1],[7,1],[7,5],[10,5],[10,2],[12,2]] },
-  { name: 'Das Labyrinth', note: 'Lange Strecke, Boss in Welle 10.', hpMul: 1.8, start: 220,
+  { theme: 'lava', name: 'Das Labyrinth', note: 'Lange Strecke, Boss in Welle 10.', hpMul: 1.8, start: 220,
     path: [[-1,4],[2,4],[2,1],[5,1],[5,6],[8,6],[8,1],[11,1],[11,6],[12,6]] }
 ];
 
@@ -173,11 +173,38 @@ var ENDLESS = { name: 'Endlos-Arena', note: 'Wellen ohne Ende.', hpMul: 1.2, sta
 
 var RUSH = { name: 'Welle 1 bis 100', note: 'Nächste Welle jederzeit startbar.', hpMul: 1.2, start: 300, path: ENDLESS.path };
 
+/* Marathon: 200 Wellen. Hier lässt sich der Schwierigkeitsgrad einstellen:
+   g = Lebens-Wachstum pro Welle ab Welle 20, rew = mehr Credits pro Welle,
+   spd = Tempo-Zuwachs pro Welle, spdCap = maximaler Tempo-Zuwachs. */
+var MARATHON = { name: 'Marathon', note: '200 Wellen.', hpMul: 1.2, start: 350, path: ENDLESS.path };
+var MARA = { g: 1.045, rew: .06, spd: .0025, spdCap: .5 };
+
+/* Karten für Endlos, Sturmlauf und Marathon. Neue Karte = neuer Eintrag mit Weg aus [Spalte, Zeile]-Punkten
+   (Raster 12 x 8, Start links außerhalb bei -1, Ende am Rand bei 12 oder mitten im Feld). */
+var MAPS = [
+  { name: 'Waldpfad', theme: 'forest', note: 'Lange Schlange mit vielen Kurven. Gut zum Einstieg.', path: ENDLESS.path },
+  { name: 'Wüstenspirale', theme: 'desert', note: 'Der Weg rollt sich nach innen ein. Die Basis liegt in der Mitte.',
+    path: [[-1,0],[11,0],[11,7],[0,7],[0,2],[9,2],[9,5],[4,5]] },
+  { name: 'Eisfeld', theme: 'ice', note: 'Enge Zickzack-Bahnen. Ideal für Raketen und Frost.',
+    path: [[-1,3],[1,3],[1,0],[3,0],[3,6],[5,6],[5,1],[7,1],[7,7],[9,7],[9,2],[12,2]] },
+  { name: 'Lavafestung', theme: 'lava', note: 'Weite Bögen um die Feuerlöcher. Viel Platz für Türme.',
+    path: [[-1,7],[4,7],[4,4],[1,4],[1,1],[6,1],[6,5],[9,5],[9,2],[11,2],[11,6],[12,6]] }
+];
+var THEMES = {
+  forest: { bg: '#0b1a10', t1: '#1a4128', t2: '#1e4a2d', path: '#5a4a30', pathIn: '#6b5a3b', edge: '#2f2517', glow: null },
+  desert: { bg: '#241b0f', t1: '#7a633a', t2: '#85693e', path: '#4a3822', pathIn: '#58442a', edge: '#2a1f12', glow: null },
+  ice:    { bg: '#0c1a26', t1: '#2c516b', t2: '#315a76', path: '#16293a', pathIn: '#1d3449', edge: '#6fd3ff', glow: '#6fd3ff' },
+  lava:   { bg: '#150b0a', t1: '#3b2420', t2: '#432924', path: '#1a0f0e', pathIn: '#241413', edge: '#ff6a2b', glow: '#ff6a2b' }
+};
+
 var ET = {
   grunt:  { name: 'Späher', hp: 40,   spd: 58,  rew: 7,   r: 14, life: 1, col: '#e8b4a0' },
   runner: { name: 'Läufer', hp: 26,   spd: 108, rew: 6,   r: 12, life: 1, col: '#f2e394' },
   tank:   { name: 'Panzer', hp: 200,  spd: 38,  rew: 18,  r: 18, life: 2, col: '#9aa7d9' },
-  boss:   { name: 'Boss',   hp: 1800, spd: 30,  rew: 150, r: 25, life: 8, col: '#ff6b6b' }
+  boss:   { name: 'Boss',   hp: 1800, spd: 30,  rew: 150, r: 25, life: 8, col: '#ff6b6b' },
+  brute:  { name: 'Koloss', hp: 700,  spd: 34,  rew: 45,  r: 21, life: 3, col: '#c28bd9' },
+  phantom:{ name: 'Phantom',hp: 160,  spd: 125, rew: 22,  r: 13, life: 2, col: '#7fe0d0' },
+  titan:  { name: 'Titan',  hp: 12000,spd: 24,  rew: 900, r: 30, life: 15, col: '#ffb347' }
 };
 
 var TT = {
@@ -197,9 +224,42 @@ TT.ninja = { name: 'Ninja', cost: 130, col: '#c9a6ff', range: [160,180,200,220,2
 TT.hunter = { name: 'Jäger', cost: 140, col: '#4fd1c5', range: [180,200,220,240,260], dmg: [18,28,42,62,90], cd: [.6,.5,.42,.35,.3], up: [90,140,210,300],
   desc: 'Jeder Abschuss gibt diesem Turm dauerhaft 2% mehr Schaden, ohne Obergrenze.' };
 TT.vault = { name: 'Tresor', cost: 150, col: '#d7dee6', range: [175,195,215,235,255], dmg: [22,34,52,78,115], cd: [.7,.6,.5,.42,.35], up: [100,150,220,320],
-  desc: 'Je mehr Credits du besitzt, desto mehr Schaden macht er: +1% pro 5 Credits.' };
+  desc: 'Je mehr Credits du besitzt, desto mehr Schaden macht er: +1% pro 5 Credits. Die Obergrenze wächst mit der Stufe.' };
 var ORDER = ['gun', 'laser', 'frost', 'mine', 'rocket', 'ninja', 'hunter', 'vault'];
-var MAXL = 4;
+var MAXL = 29; /* Index der höchsten Stufe: Stufe 1 bis 30 */
+
+/* Die ersten fünf Stufen sind von Hand abgestimmt. Stufe 6 bis 30 werden hier
+   mit diesen Wachstumsregeln fortgesetzt. Zum Ausbalancieren nur diese Zahlen ändern. */
+var GROW = {
+  range:  function (p) { return Math.min(p + 3, 340); },
+  dmg:    function (p) { return Math.round(p * 1.18); },
+  dps:    function (p) { return Math.round(p * 1.18); },
+  cd:     function (p) { return Math.max(.1, Math.round(p * .975 * 1000) / 1000); },
+  slow:   function (p) { return Math.max(.07, Math.round(p * .97 * 1000) / 1000); },
+  inc:    function (p) { return Math.round(p * 1.14); },
+  splash: function (p) { return Math.min(p + 2, 160); },
+  bounce: function (p, i) { return Math.min(10, 5 + Math.floor((i - 4) / 4)); },
+  up:     function (p) { return Math.round(p * 1.17); }
+};
+Object.keys(TT).forEach(function (k) {
+  Object.keys(GROW).forEach(function (key) {
+    var a = TT[k][key];
+    if (!a) return;
+    a = a.slice();
+    var n = key === 'up' ? MAXL : MAXL + 1;
+    for (var i = a.length; i < n; i++) a.push(GROW[key](a[i - 1], i));
+    TT[k][key] = a;
+  });
+});
+
+function fmt(n) {
+  n = Math.floor(n);
+  if (n >= 1e9) return (n / 1e9).toFixed(1).replace('.', ',') + ' Mrd';
+  if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.', ',') + ' Mio';
+  if (n >= 1e4) return (n / 1e3).toFixed(n >= 1e5 ? 0 : 1).replace('.', ',') + ' Tsd';
+  return String(n);
+}
+function bestKey(mode) { return mode === 'R' ? 'bestRush' : mode === 'M' ? 'bestMarathon' : 'best'; }
 
 /* ---------- Fortschritt ---------- */
 var progress = { unlocked: 1, stars: [0, 0, 0], best: 0 };
@@ -207,6 +267,7 @@ try {
   var raw = localStorage.getItem('basisverteidigung-v1');
   if (raw) { var p = JSON.parse(raw); if (p && p.stars) progress = p; }
   progress.best = progress.best || 0;
+  progress.bestMarathon = progress.bestMarathon || 0;
 } catch (e) {}
 function saveProgress() { try { localStorage.setItem('basisverteidigung-v1', JSON.stringify(progress)); } catch (e) {} }
 
@@ -227,9 +288,11 @@ function icon(type) {
 /* ---------- Zustand ---------- */
 var G = null;
 var lastKey = '';
+var bgc = null;
 
-function startLevel(i, endless) {
-  var L = endless === 'R' ? RUSH : endless ? ENDLESS : LEVELS[i];
+function startLevel(i, endless, mapIdx) {
+  var L = endless === 'M' ? MARATHON : endless === 'R' ? RUSH : endless ? ENDLESS : LEVELS[i];
+  if (endless) { var mp = MAPS[mapIdx || 0]; L = { name: mp.name, note: mp.note, hpMul: L.hpMul, start: L.start, path: mp.path, theme: mp.theme }; }
   var pts = L.path.map(function (a) { return { x: a[0] * CELL + CELL / 2, y: a[1] * CELL + CELL / 2 }; });
   var seg = [], total = 0, k;
   for (k = 1; k < pts.length; k++) {
@@ -244,12 +307,13 @@ function startLevel(i, endless) {
     while (c !== c2 || r !== r2) { cells[c + ',' + r] = 1; c += sc; r += sr; }
     cells[c2 + ',' + r2] = 1;
   }
-  G = { lvl: endless ? -1 : i, endless: !!endless, rush: endless === 'R', max: endless === 'R' ? 100 : endless ? 1e9 : 10, auto: true, cd: null, bestAtStart: progress[endless === 'R' ? 'bestRush' : 'best'] || 0, L: L, pts: pts, seg: seg, total: total, cells: cells,
+  G = { lvl: endless ? -1 : i, endless: !!endless, mode: endless || '', mapIdx: mapIdx || 0, rush: endless === 'R', marathon: endless === 'M', max: endless === 'M' ? 200 : endless === 'R' ? 100 : endless ? 1e9 : 10, auto: true, cd: null, bestAtStart: progress[bestKey(endless)] || 0, L: L, pts: pts, seg: seg, total: total, cells: cells,
     credits: L.start, lives: 20, wave: 0, queue: [], spawnT: 0, spawnGap: 1,
     enemies: [], towers: [], grid: {}, proj: [], fx: [],
     sel: null, build: 'gun', speed: 1, paused: false, over: false, menu: false,
     t: 0, hover: null, shake: 0, toastT: 0 };
-  $('#lvlname').textContent = endless ? (endless === 'R' ? 'Sturmlauf · ' : 'Endlos-Modus · ') + L.name : 'Level ' + (i + 1) + ' · ' + L.name;
+  $('#lvlname').textContent = endless ? (endless === 'M' ? 'Marathon · ' : endless === 'R' ? 'Sturmlauf · ' : 'Endlos-Modus · ') + L.name : 'Level ' + (i + 1) + ' · ' + L.name;
+  buildBg();
   hideOverlay();
   lastKey = '';
   renderPanel();
@@ -275,7 +339,16 @@ function seeded(a) {
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
+function marathonCounts(n) {
+  var f = (n - 20) / 180, total = Math.min(300, Math.round(85 + (n - 20) * 1.1));
+  var brute = n >= 30 ? Math.round(total * .2 * (n - 30) / 170) : 0;
+  var phantom = n >= 60 ? Math.round(total * .1 * (n - 60) / 140) : 0;
+  var runner = Math.round(total * (.28 - .06 * f)), tank = Math.round(total * (.22 + .06 * f));
+  return { grunt: Math.max(0, total - brute - phantom - runner - tank), runner: runner, tank: tank, brute: brute, phantom: phantom,
+    boss: n % 10 === 0 ? 2 + Math.floor(n / 40) : 0, titan: (n >= 50 && n % 25 === 0) ? 1 + Math.floor(n / 50) : 0 };
+}
 function waveCounts(n) {
+  if (G && G.marathon && n > 20) return marathonCounts(n);
   var c = { grunt: 4 + n * 2, runner: 0, tank: 0, boss: 0 };
   if (n >= 3) c.runner = Math.floor(n * 1.2);
   if (n >= 5) c.tank = Math.floor((n - 3) / 1.5);
@@ -292,6 +365,7 @@ function waveCounts(n) {
   return c;
 }
 function waveHp(n) {
+  if (G.marathon) return n <= 20 ? 1 + (n - 1) * .25 : 5.75 * Math.pow(MARA.g, n - 20);
   return (G.endless && n > 20) ? (1 + 19 * .25) * Math.pow(G.rush ? 1.035 : 1.06, n - 20) : 1 + (n - 1) * .25;
 }
 
@@ -299,15 +373,16 @@ function startWave() {
   if (G.over || G.wave >= G.max) return;
   if (G.queue.length && !G.rush) return;
   G.wave++;
-  var bk = G.rush ? 'bestRush' : 'best';
+  var bk = bestKey(G.mode);
   if (G.endless && G.wave > (progress[bk] || 0)) { progress[bk] = G.wave; saveProgress(); }
   var n = G.wave, c = waveCounts(n), list = [], t, i;
-  ['grunt', 'runner', 'tank'].forEach(function (t) { for (i = 0; i < c[t]; i++) list.push(t); });
+  ['grunt', 'runner', 'tank', 'brute', 'phantom'].forEach(function (t) { for (i = 0; i < (c[t] || 0); i++) list.push(t); });
   for (i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = list[i]; list[i] = list[j]; list[j] = tmp; }
   for (i = 0; i < c.boss; i++) list.push('boss');
+  for (i = 0; i < (c.titan || 0); i++) list.push('titan');
   if (!G.queue.length) G.spawnT = 0;
   G.queue = G.queue.concat(list);
-  G.spawnGap = Math.max(G.endless ? .28 : .45, 1.0 - n * .045);
+  G.spawnGap = G.marathon && n > 20 ? Math.max(.14, .28 - (n - 20) * .001) : Math.max(G.endless ? .28 : .45, 1.0 - n * .045);
   var bonus = 10 + n * 4;
   G.credits += bonus;
   toast('Welle ' + n + ' beginnt. +' + bonus + ' Credits Bonus');
@@ -315,8 +390,8 @@ function startWave() {
 
 function spawn(type) {
   var T = ET[type], sc = G.L.hpMul * waveHp(G.wave);
-  G.enemies.push({ type: type, d: 0, hp: T.hp * sc, max: T.hp * sc, spd: T.spd, slow: 1,
-    rew: Math.round(T.rew * Math.sqrt(G.L.hpMul) * (G.endless ? 1 + (G.wave - 1) * .03 : 1)), x: G.pts[0].x, y: G.pts[0].y, a: 0, dead: false, flash: 0 });
+  G.enemies.push({ type: type, d: 0, hp: T.hp * sc, max: T.hp * sc, spd: T.spd * (G.marathon ? 1 + Math.min(MARA.spdCap, G.wave * MARA.spd) : 1), slow: 1,
+    rew: Math.round(T.rew * Math.sqrt(G.L.hpMul) * (G.marathon ? 1 + (G.wave - 1) * MARA.rew : G.endless ? 1 + (G.wave - 1) * .03 : 1)), x: G.pts[0].x, y: G.pts[0].y, a: 0, dead: false, flash: 0 });
 }
 
 /* ---------- Kampf ---------- */
@@ -326,7 +401,7 @@ function hit(e, dmg, src) {
   if (e.hp <= 0) {
     e.dead = true; G.credits += e.rew;
     if (src) src.kills = (src.kills || 0) + 1;
-    G.fx.push({ k: 'txt', x: e.x, y: e.y - 14, s: '+' + e.rew, col: '#f0b44c', t: 0, life: .8 });
+    G.fx.push({ k: 'txt', x: e.x, y: e.y - 14, s: '+' + fmt(e.rew), col: '#f0b44c', t: 0, life: .8 });
     G.fx.push({ k: 'boom', x: e.x, y: e.y, r: ET[e.type].r + 10, t: 0, life: .25, col: '#fff' });
   }
 }
@@ -338,6 +413,7 @@ function boom(x, y, r, dmg) {
     if (d <= r + ET[e.type].r) hit(e, dmg * (1 - .4 * Math.min(1, d / r)));
   });
 }
+function vaultBonus(l) { return Math.min(G.credits / 500, 3 + l * .4); }
 function findTarget(tw, rng) {
   var best = null;
   for (var i = 0; i < G.enemies.length; i++) {
@@ -358,7 +434,7 @@ function updateTower(tw, dt) {
       if (tw.cd <= 0) {
         tw.cd = T.cd[l];
         G.proj.push({ k: (tw.type === 'gun' || tw.type === 'hunter' || tw.type === 'vault') ? 'b' : tw.type === 'ninja' ? 's' : 'r', x: tw.x + Math.cos(tw.aim) * 22, y: tw.y + Math.sin(tw.aim) * 22,
-          t: tg, own: tw, col: (tw.type === 'hunter' || tw.type === 'vault') ? T.col : null, dmg: T.dmg[l] * (tw.type === 'hunter' ? 1 + .02 * (tw.kills || 0) : tw.type === 'vault' ? 1 + G.credits / 500 : 1), splash: T.splash ? T.splash[l] : 0, sp: (tw.type === 'gun' || tw.type === 'hunter' || tw.type === 'vault') ? 560 : tw.type === 'ninja' ? 620 : 130, a: tw.aim,
+          t: tg, own: tw, col: (tw.type === 'hunter' || tw.type === 'vault') ? T.col : null, dmg: T.dmg[l] * (tw.type === 'hunter' ? 1 + .02 * (tw.kills || 0) : tw.type === 'vault' ? 1 + vaultBonus(l) : 1), splash: T.splash ? T.splash[l] : 0, sp: (tw.type === 'gun' || tw.type === 'hunter' || tw.type === 'vault') ? 560 : tw.type === 'ninja' ? 620 : 130, a: tw.aim,
           left: T.bounce ? T.bounce[l] : 0, hits: [] });
       }
     }
@@ -374,7 +450,7 @@ function updateTower(tw, dt) {
     tw.t += dt;
     if (tw.t >= T.every) {
       tw.t = 0; G.credits += T.inc[l];
-      G.fx.push({ k: 'txt', x: tw.x, y: tw.y - 28, s: '+' + T.inc[l], col: '#9be37a', t: 0, life: .9 });
+      G.fx.push({ k: 'txt', x: tw.x, y: tw.y - 28, s: '+' + fmt(T.inc[l]), col: '#9be37a', t: 0, life: .9 });
     }
   }
 }
@@ -395,7 +471,7 @@ function step(dt) {
     G.spawnT -= dt;
     if (G.spawnT <= 0) {
       var ty = G.queue.shift(); spawn(ty);
-      G.spawnT = ty === 'boss' ? 1 : G.spawnGap;
+      G.spawnT = (ty === 'boss' || ty === 'titan') ? 1 : G.spawnGap;
     }
   }
   G.enemies.forEach(function (e) { e.slow = 1; });
@@ -425,7 +501,7 @@ function step(dt) {
     e.flash = Math.max(0, e.flash - dt);
     if (e.d >= G.total) {
       e.dead = true; G.lives -= ET[e.type].life; G.shake = .3;
-      G.fx.push({ k: 'txt', x: W - 60, y: e.y, s: '-' + ET[e.type].life, col: '#ff6b6b', t: 0, life: 1 });
+      G.fx.push({ k: 'txt', x: Math.min(W - 60, e.x), y: e.y, s: '-' + ET[e.type].life, col: '#ff6b6b', t: 0, life: 1 });
       return;
     }
     var q = posAt(e.d); e.x = q.x; e.y = q.y; e.a = q.a;
@@ -491,13 +567,18 @@ $('#bar').addEventListener('click', function (e) {
 $('#info').addEventListener('click', function (e) {
   var b = e.target.closest('[data-act]'); if (!b || !G || !G.sel) return;
   var tw = G.sel, T = TT[tw.type];
-  if (b.getAttribute('data-act') === 'up' && tw.lvl < MAXL) {
-    var cost = T.up[tw.lvl];
-    if (G.credits >= cost) {
-      G.credits -= cost; tw.spent += cost; tw.lvl++;
-      G.fx.push({ k: 'boom', x: tw.x, y: tw.y, r: 46, t: 0, life: .3, col: '#fff' });
+  var act = b.getAttribute('data-act');
+  if ((act === 'up' || act === 'upmax') && tw.lvl < MAXL) {
+    var again = true;
+    while (again && tw.lvl < MAXL) {
+      var cost = T.up[tw.lvl];
+      if (G.credits >= cost) {
+        G.credits -= cost; tw.spent += cost; tw.lvl++;
+        G.fx.push({ k: 'boom', x: tw.x, y: tw.y, r: 46, t: 0, life: .3, col: '#fff' });
+      } else again = false;
+      if (act === 'up') again = false;
     }
-  } else if (b.getAttribute('data-act') === 'sell') {
+  } else if (act === 'sell') {
     G.credits += Math.floor(tw.spent * .7);
     G.towers = G.towers.filter(function (x) { return x !== tw; });
     delete G.grid[tw.c + ',' + tw.r];
@@ -518,32 +599,33 @@ function toast(msg) { G.toastT = 2.2; toastEl.textContent = msg; toastEl.hidden 
 
 function statText(type, l) {
   var T = TT[type], rg = T.range ? ' · Reichweite ' + (T.range[l] / CELL).toFixed(1) : '';
-  if (type === 'gun') return 'Schaden ' + T.dmg[l] + ' · ' + (1 / T.cd[l]).toFixed(1) + ' Schuss/s' + rg;
-  if (type === 'laser') return 'Dauerstrahl ' + T.dps[l] + ' Schaden/s' + rg;
+  if (type === 'gun') return 'Schaden ' + fmt(T.dmg[l]) + ' · ' + (1 / T.cd[l]).toFixed(1) + ' Schuss/s' + rg;
+  if (type === 'laser') return 'Dauerstrahl ' + fmt(T.dps[l]) + ' Schaden/s' + rg;
   if (type === 'frost') return 'Gegner auf ' + Math.round(T.slow[l] * 100) + '% Tempo' + rg;
-  if (type === 'mine') return '+' + T.inc[l] + ' Credits alle ' + T.every + ' s';
-  if (type === 'vault') return 'Schaden ' + T.dmg[l] + ' · +1% pro 5 Credits · ' + (1 / T.cd[l]).toFixed(1) + ' Schuss/s' + rg;
-  if (type === 'hunter') return 'Schaden ' + T.dmg[l] + ' · +2% pro Abschuss · ' + (1 / T.cd[l]).toFixed(1) + ' Schuss/s' + rg;
-  if (type === 'ninja') return 'Schaden ' + T.dmg[l] + ' · prallt auf ' + T.bounce[l] + ' weitere' + rg;
-  return 'Schaden ' + T.dmg[l] + ' im Umkreis · ' + (1 / T.cd[l]).toFixed(1) + '/s' + rg;
+  if (type === 'mine') return '+' + fmt(T.inc[l]) + ' Credits alle ' + T.every + ' s';
+  if (type === 'vault') return 'Schaden ' + fmt(T.dmg[l]) + ' · +1% pro 5 Credits, max. +' + Math.round((3 + l * .4) * 100) + '% · ' + (1 / T.cd[l]).toFixed(1) + ' Schuss/s' + rg;
+  if (type === 'hunter') return 'Schaden ' + fmt(T.dmg[l]) + ' · +2% pro Abschuss · ' + (1 / T.cd[l]).toFixed(1) + ' Schuss/s' + rg;
+  if (type === 'ninja') return 'Schaden ' + fmt(T.dmg[l]) + ' · prallt auf ' + T.bounce[l] + ' weitere' + rg;
+  return 'Schaden ' + fmt(T.dmg[l]) + ' im Umkreis · ' + (1 / T.cd[l]).toFixed(1) + '/s' + rg;
 }
 
 function renderPanel() {
   var el = $('#info'), h;
   if (G.sel) {
     var tw = G.sel, T = TT[tw.type], more = tw.lvl < MAXL, uc = more ? T.up[tw.lvl] : 0;
-    h = '<div class="txt"><span class="pn" style="color:' + T.col + '">' + T.name + ' · Stufe ' + (tw.lvl + 1) + '</span>' +
+    h = '<div class="txt"><span class="pn" style="color:' + T.col + '">' + T.name + ' · Stufe ' + (tw.lvl + 1) + ' / ' + (MAXL + 1) + '</span>' +
       '<span class="ps">' + statText(tw.type, tw.lvl) + '</span>' +
       (tw.type === 'hunter' ? '<span class="ps nx" id="pk"></span>' : '') +
       (tw.type === 'vault' ? '<span class="ps nx" id="pv"></span>' : '') +
       '<span class="ps nx">' + (more ? 'Nächste Stufe: ' + statText(tw.type, tw.lvl + 1) : 'Höchste Stufe erreicht') + '</span></div>' +
-      '<div class="acts">' + (more ? '<button class="btn" type="button" id="bUp" data-act="up" data-cost="' + uc + '">Verbessern <em>' + uc + '</em></button>' : '') +
-      '<button class="btn ghost" type="button" data-act="sell">Verkaufen <em>+' + Math.floor(tw.spent * .7) + '</em></button></div>';
+      '<div class="acts">' + (more ? '<button class="btn" type="button" id="bUp" data-act="up" data-cost="' + uc + '">Verbessern <em>' + fmt(uc) + '</em></button>' +
+      '<button class="btn" type="button" id="bUpMax" data-act="upmax" data-cost="' + uc + '">Max</button>' : '') +
+      '<button class="btn ghost" type="button" data-act="sell">Verkaufen <em>+' + fmt(Math.floor(tw.spent * .7)) + '</em></button></div>';
   } else if (G.build) {
     var B = TT[G.build];
     h = '<div class="txt"><span class="pn" style="color:' + B.col + '">' + B.name + '</span><span class="ps">' + B.desc + '</span><span class="ps nx">' + statText(G.build, 0) + '</span></div>';
   } else {
-    h = '<div class="txt"><span class="pn">Bereit</span><span class="ps">Wähle unten einen Turm und tippe auf ein freies Feld. Tippe einen gebauten Turm an, um ihn zu verbessern.</span></div>';
+    h = '<div class="txt"><span class="pn">Bereit</span><span class="ps">Wähle unten einen Turm und tippe auf ein freies Feld. Tippe einen gebauten Turm an, um ihn bis Stufe ' + (MAXL + 1) + ' zu verbessern.</span></div>';
   }
   el.innerHTML = h;
 }
@@ -553,10 +635,10 @@ function refresh(force) {
   var key = [G.credits, G.lives, G.wave, G.queue.length, G.enemies.length ? 1 : 0, G.speed, G.paused ? 1 : 0, G.build, G.over ? 1 : 0, progress.unlocked, G.auto ? 1 : 0, G.cd == null ? '' : Math.ceil(G.cd)].join('|');
   if (!force && key === lastKey) return;
   lastKey = key;
-  $('#vCred').textContent = G.credits;
+  $('#vCred').textContent = fmt(G.credits);
   $('#vLife').textContent = G.lives;
   $('#sLife').classList.toggle('low', G.lives <= 6);
-  $('#vWave').textContent = G.rush ? G.wave + '/100' : G.endless ? String(G.wave) : G.wave + '/10';
+  $('#vWave').textContent = G.marathon ? G.wave + '/200' : G.rush ? G.wave + '/100' : G.endless ? String(G.wave) : G.wave + '/10';
   document.querySelectorAll('.tb').forEach(function (b) {
     var t = b.getAttribute('data-t');
     b.setAttribute('aria-pressed', G.build === t ? 'true' : 'false');
@@ -566,10 +648,10 @@ function refresh(force) {
     b.querySelector('.co').textContent = lk ? 'Gesperrt' : TT[t].cost;
   });
   var pk = $('#pk');
-  if (pk && G.sel) pk.textContent = 'Abschüsse ' + (G.sel.kills || 0) + ' · Schaden +' + ((G.sel.kills || 0) * 2) + '%';
+  if (pk && G.sel) pk.textContent = 'Abschüsse ' + fmt(G.sel.kills || 0) + ' · Schaden +' + fmt((G.sel.kills || 0) * 2) + '%';
   var pv = $('#pv');
-  if (pv) pv.textContent = 'Dein Guthaben ' + G.credits + ' · Schaden +' + Math.floor(G.credits / 5) + '%';
-  var up = $('#bUp'); if (up) up.disabled = G.credits < +up.getAttribute('data-cost');
+  if (pv && G.sel) pv.textContent = 'Dein Guthaben ' + fmt(G.credits) + ' · Schaden +' + Math.floor(vaultBonus(G.sel.lvl) * 100) + '%';
+  document.querySelectorAll('#info [data-cost]').forEach(function (b) { b.disabled = G.credits < +b.getAttribute('data-cost'); });
   var bw = $('#bWave'), running = G.queue.length > 0;
   if (G.wave >= G.max) { bw.textContent = 'Letzte Welle'; bw.disabled = true; }
   else if (running && !G.rush) { bw.textContent = 'Welle läuft'; bw.disabled = true; }
@@ -579,7 +661,7 @@ function refresh(force) {
   $('#bPause').textContent = G.paused ? 'Weiter' : 'Pause';
   if (G.wave < G.max) {
     var c = waveCounts(G.wave + 1), parts = [];
-    ['grunt', 'runner', 'tank', 'boss'].forEach(function (t) { if (c[t]) parts.push(c[t] + ' ' + ET[t].name); });
+    ['grunt', 'runner', 'tank', 'brute', 'phantom', 'boss', 'titan'].forEach(function (t) { if (c[t]) parts.push(c[t] + ' ' + ET[t].name); });
     $('#nextInfo').textContent = 'Nächste Welle: ' + parts.join(', ') + ' · Gegnerleben x' + (G.L.hpMul * waveHp(G.wave + 1)).toFixed(1);
   } else { $('#nextInfo').textContent = 'Halte durch, bis alle Gegner besiegt sind.'; }
 }
@@ -588,8 +670,9 @@ function refresh(force) {
 var ov = $('#ov'), sheet = $('#sheet');
 function hideOverlay() { ov.hidden = true; if (G) G.menu = false; }
 function pathSvg(L) {
+  var th = THEMES[L.theme] || THEMES.forest;
   var pts = L.path.map(function (a) { return (a[0] * CELL + CELL / 2) + ',' + (a[1] * CELL + CELL / 2); }).join(' ');
-  return '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-width="58" stroke-linejoin="round"/></svg>';
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" style="background:' + th.t1 + ';color:' + th.path + '"><polyline points="' + pts + '" fill="none" stroke="' + th.edge + '" stroke-width="66" stroke-linejoin="round" stroke-linecap="round"/><polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-width="54" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
 function starsText(n) { return '★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n); }
 
@@ -597,7 +680,7 @@ function showMenu() {
   G.menu = true; ov.hidden = false;
   sheet.innerHTML =
     '<p class="eyebrow">Tower Defense</p><h1>Basisverteidigung</h1>' +
-    '<p class="lead">Halte die Gegner von deiner Basis fern. Jedes Level hat 10 Wellen. Baue Türme, verbessere sie und sammle Credits.</p>' +
+    '<p class="lead">Halte die Gegner von deiner Basis fern. Jedes Level hat 10 Wellen. Baue Türme, verbessere sie bis Stufe 30 und sammle Credits.</p>' +
     '<h2>Level wählen</h2><div class="levels">' +
     LEVELS.map(function (L, i) {
       var locked = i >= progress.unlocked;
@@ -605,15 +688,26 @@ function showMenu() {
         '<b>' + (i + 1) + '. ' + L.name + '</b><small>' + (locked ? 'Schließe das vorige Level ab.' : L.note) + '</small>' +
         '<span class="stars">' + starsText(progress.stars[i] || 0) + '</span></button>';
     }).join('') + '</div>' +
-    '<h2>Weitere Modi</h2><button class="lvl endless" type="button" data-act="play" data-i="E">' + pathSvg(ENDLESS) +
+    '<h2>Weitere Modi</h2><button class="lvl endless" type="button" data-act="pick" data-i="E">' + pathSvg(ENDLESS) +
     '<b>Endlos-Arena</b><small>Wellen ohne Ende. Ab Welle 20 wachsen die Gegnerzahlen zufällig immer weiter. Beste Welle: ' + (progress.best || 0) + '</small></button>' +
-    '<button class="lvl endless" type="button" data-act="play" data-i="R">' + pathSvg(RUSH) +
+    '<button class="lvl endless" type="button" data-act="pick" data-i="R">' + pathSvg(RUSH) +
     '<b>Sturmlauf</b><small>100 Wellen. Du kannst die nächste Welle jederzeit starten, auch wenn die aktuelle noch läuft. Beste Welle: ' + (progress.bestRush || 0) + '</small></button>' +
+    '<button class="lvl endless" type="button" data-act="pick" data-i="M">' + pathSvg(MARATHON) +
+    '<b>Marathon</b><small>200 Wellen mit immer stärkeren und mehr Gegnern, neuen Gegnertypen und Boss-Wellen. Beste Welle: ' + (progress.bestMarathon || 0) + '</small></button>' +
     '<h2>Die Türme</h2><ul class="legend">' +
     ORDER.map(function (t) {
       return '<li>' + icon(t) + '<div><b style="color:' + TT[t].col + '">' + TT[t].name + ' · ' + TT[t].cost + '</b><span>' + TT[t].desc + '</span></div></li>';
     }).join('') + '</ul>' +
     (G.wave > 0 && !G.over ? '<div class="result"><button class="btn primary" type="button" data-act="resume">Weiterspielen</button></div>' : '');
+  ov.scrollTop = 0;
+}
+
+function showMapPick(mode) {
+  var nm = mode === 'M' ? 'Marathon' : mode === 'R' ? 'Sturmlauf' : 'Endlos-Arena';
+  sheet.innerHTML = '<p class="eyebrow">' + nm + '</p><h1>Karte wählen</h1><div class="levels">' +
+    MAPS.map(function (m, k) {
+      return '<button class="lvl" type="button" data-act="play" data-i="' + mode + '" data-m="' + k + '">' + pathSvg(m) + '<b>' + m.name + '</b><small>' + m.note + '</small></button>';
+    }).join('') + '</div><div class="result"><button class="btn ghost" type="button" data-act="back">Zurück</button></div>';
   ov.scrollTop = 0;
 }
 
@@ -642,11 +736,12 @@ function showEnd(win) {
 }
 
 function showEndEndless(win) {
-  var key = G.rush ? 'bestRush' : 'best', rec = G.wave > G.bestAtStart, id = G.rush ? 'R' : 'E';
+  var key = bestKey(G.mode), rec = G.wave > G.bestAtStart, id = G.mode;
+  var name = G.marathon ? 'Marathon' : G.rush ? 'Sturmlauf' : 'Endlos-Modus';
   G.menu = true; ov.hidden = false;
-  sheet.innerHTML = '<p class="eyebrow">' + (G.rush ? 'Sturmlauf' : 'Endlos-Modus') + '</p><h1>' + (win ? 'Alle 100 Wellen geschafft' : 'Welle ' + G.wave) + '</h1>' +
+  sheet.innerHTML = '<p class="eyebrow">' + name + '</p><h1>' + (win ? 'Alle ' + G.max + ' Wellen geschafft' : 'Welle ' + G.wave) + '</h1>' +
     '<p class="lead">' + (win ? 'Deine Basis hat standgehalten.' : (rec ? 'Neuer Rekord! ' : 'Dein Rekord liegt bei Welle ' + progress[key] + '. ') + 'Die Basis ist gefallen.') + '</p>' +
-    '<div class="result"><button class="btn primary" type="button" data-act="play" data-i="' + id + '">Nochmal</button>' +
+    '<div class="result"><button class="btn primary" type="button" data-act="play" data-i="' + id + '" data-m="' + G.mapIdx + '">Nochmal</button>' +
     '<button class="btn ghost" type="button" data-act="menu">Menü</button></div>';
   ov.scrollTop = 0;
 }
@@ -654,7 +749,9 @@ function showEndEndless(win) {
 ov.addEventListener('click', function (e) {
   var b = e.target.closest('[data-act]'); if (!b) return;
   var a = b.getAttribute('data-act');
-  if (a === 'play') { var di = b.getAttribute('data-i'); if (di === 'E') startLevel(0, 'E'); else if (di === 'R') startLevel(0, 'R'); else startLevel(+di); }
+  if (a === 'play') { var di = b.getAttribute('data-i'); if (di === 'E' || di === 'R' || di === 'M') startLevel(0, di, +b.getAttribute('data-m') || 0); else startLevel(+di); }
+  else if (a === 'pick') { showMapPick(b.getAttribute('data-i')); }
+  else if (a === 'back') { showMenu(); }
   else if (a === 'menu') { G.over = true; showMenu(); }
   else if (a === 'resume') { hideOverlay(); G.paused = false; refresh(true); }
 });
@@ -668,11 +765,13 @@ function rr(x, y, w, h, r) {
 function drawTower(type, x, y, lvl, aim, t, prog) {
   var c = TT[type].col, i;
   g.save(); g.translate(x, y);
-  g.fillStyle = '#152738'; rr(-32, -32, 64, 64, 10); g.fill();
+  var tg_ = g.createLinearGradient(0, -32, 0, 32); tg_.addColorStop(0, '#1f3852'); tg_.addColorStop(1, '#0f1d2c'); g.fillStyle = tg_; rr(-32, -32, 64, 64, 10); g.fill();
   g.strokeStyle = c; g.globalAlpha = .5; g.lineWidth = 2; g.stroke(); g.globalAlpha = 1;
-  if (lvl >= 4) { g.strokeStyle = '#ffd76a'; g.lineWidth = 3; g.stroke(); }
+  var tc = ['', '#ffd76a', '#ff9f43', '#ff5d8f', '#c9a6ff', '#6fd3ff'][Math.min(5, Math.floor(lvl / 5))];
+  if (tc) { g.strokeStyle = tc; g.lineWidth = 3; g.stroke(); }
+  g.fillStyle = lvl >= MAXL ? '#ffd76a' : '#fff'; g.font = '700 12px Barlow, system-ui, sans-serif'; g.textAlign = 'center';
+  g.fillText(lvl >= MAXL ? 'MAX' : String(lvl + 1), 0, 28);
   g.fillStyle = '#fff';
-  for (i = 0; i <= lvl; i++) { g.beginPath(); g.arc(-16 + i * 8, 24, 2.6, 0, 7); g.fill(); }
   if (type === 'gun') {
     g.fillStyle = c; g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill();
     g.rotate(aim); g.fillStyle = '#fff3d6'; g.fillRect(4, -4.5, 22, 9);
@@ -715,12 +814,22 @@ function drawTower(type, x, y, lvl, aim, t, prog) {
 function drawEnemy(e) {
   var T = ET[e.type], r = T.r, i;
   g.save(); g.translate(e.x, e.y);
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(2, r * .7, r * .9, r * .45, 0, 0, 7); g.fill();
   g.fillStyle = e.flash > 0 ? '#fff' : T.col; g.strokeStyle = '#0b141d'; g.lineWidth = 3;
   if (e.type === 'grunt') { g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#0b141d'; g.beginPath(); g.arc(Math.cos(e.a) * 5, Math.sin(e.a) * 5, 3.5, 0, 7); g.fill(); }
   else if (e.type === 'runner') { g.rotate(e.a); g.beginPath(); g.moveTo(r + 3, 0); g.lineTo(-r, -r + 1); g.lineTo(-r + 4, 0); g.lineTo(-r, r - 1); g.closePath(); g.fill(); g.stroke(); }
   else if (e.type === 'tank') { g.rotate(e.a); rr(-r, -r, r * 2, r * 2, 6); g.fill(); g.stroke(); g.fillStyle = '#0b141d'; g.fillRect(2, -3, r - 2, 6); }
+  else if (e.type === 'brute') {
+    g.rotate(e.a); g.beginPath();
+    for (i = 0; i < 6; i++) { var ba = Math.PI / 3 * i; g.lineTo(Math.cos(ba) * r, Math.sin(ba) * r); }
+    g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#0b141d'; g.fillRect(-5, -5, 10, 10);
+  }
+  else if (e.type === 'phantom') {
+    g.rotate(e.a); g.globalAlpha = .8; g.beginPath(); g.moveTo(r + 4, 0); g.lineTo(0, -r); g.lineTo(-r, 0); g.lineTo(0, r); g.closePath(); g.fill(); g.stroke(); g.globalAlpha = 1;
+  }
   else {
-    g.shadowColor = '#ff6b6b'; g.shadowBlur = 16; g.beginPath();
+    if (e.type === 'titan') { g.strokeStyle = '#ffd76a'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r + 5, 0, 7); g.stroke(); g.strokeStyle = '#0b141d'; g.lineWidth = 3; }
+    g.shadowColor = e.type === 'titan' ? '#ffd76a' : '#ff6b6b'; g.shadowBlur = 16; g.beginPath();
     for (i = 0; i < 8; i++) { var an = Math.PI / 4 * i + Math.PI / 8; g.lineTo(Math.cos(an) * r, Math.sin(an) * r); }
     g.closePath(); g.fill(); g.shadowBlur = 0; g.stroke();
     g.fillStyle = '#0b141d'; g.beginPath(); g.arc(0, 0, 8, 0, 7); g.fill();
@@ -735,22 +844,86 @@ function drawEnemy(e) {
   }
 }
 
+function rrc(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function deco(b, nm, x, y, rnd) {
+  var k = rnd();
+  b.save();
+  if (nm === 'forest') {
+    b.fillStyle = 'rgba(0,0,0,.25)'; b.beginPath(); b.ellipse(x + 3, y + 10, 12, 5, 0, 0, 7); b.fill();
+    if (k < .6) {
+      b.fillStyle = '#4a3420'; b.fillRect(x - 2, y + 1, 4, 9);
+      b.fillStyle = '#1f5a33'; b.beginPath(); b.arc(x, y - 2, 11, 0, 7); b.fill();
+      b.fillStyle = '#2a7a45'; b.beginPath(); b.arc(x - 3, y - 5, 6.5, 0, 7); b.fill();
+    } else { b.fillStyle = '#2a6b3c'; b.beginPath(); b.arc(x, y + 3, 7, 0, 7); b.fill(); b.fillStyle = '#378a4d'; b.beginPath(); b.arc(x - 2, y + 1, 4, 0, 7); b.fill(); }
+  } else if (nm === 'desert') {
+    if (k < .5) {
+      b.fillStyle = '#3f7a45'; rrc(b, x - 3, y - 12, 6, 24, 3); b.fill(); rrc(b, x - 11, y - 4, 8, 4, 2); b.fill(); rrc(b, x + 3, y - 8, 8, 4, 2); b.fill();
+    } else if (k < .8) {
+      b.fillStyle = 'rgba(0,0,0,.22)'; b.beginPath(); b.ellipse(x + 2, y + 6, 11, 5, 0, 0, 7); b.fill();
+      b.fillStyle = '#9a8566'; b.beginPath(); b.ellipse(x, y + 2, 10, 7, 0, 0, 7); b.fill();
+      b.fillStyle = '#b39e7e'; b.beginPath(); b.ellipse(x - 3, y, 5, 3, 0, 0, 7); b.fill();
+    } else { b.strokeStyle = 'rgba(255,255,255,.15)'; b.lineWidth = 2; b.beginPath(); b.moveTo(x - 14, y); b.quadraticCurveTo(x, y - 6, x + 14, y); b.stroke(); }
+  } else if (nm === 'ice') {
+    if (k < .6) {
+      b.fillStyle = 'rgba(170,225,255,.55)'; b.strokeStyle = 'rgba(255,255,255,.55)'; b.lineWidth = 1.5;
+      b.beginPath(); b.moveTo(x, y - 14); b.lineTo(x + 7, y + 2); b.lineTo(x, y + 12); b.lineTo(x - 7, y + 2); b.closePath(); b.fill(); b.stroke();
+    } else { b.fillStyle = 'rgba(255,255,255,.35)'; b.beginPath(); b.ellipse(x, y + 4, 13, 6, 0, 0, 7); b.fill(); }
+  } else {
+    b.fillStyle = '#1a0f0e'; b.beginPath(); b.moveTo(x - 10, y + 6); b.lineTo(x - 6, y - 8); b.lineTo(x + 4, y - 10); b.lineTo(x + 11, y + 2); b.lineTo(x + 4, y + 9); b.closePath(); b.fill();
+    if (k < .6) { b.shadowColor = '#ff6a2b'; b.shadowBlur = 8; b.strokeStyle = '#ff6a2b'; b.lineWidth = 2; b.beginPath(); b.moveTo(x - 4, y - 5); b.lineTo(x, y); b.lineTo(x + 5, y + 3); b.stroke(); }
+  }
+  b.restore();
+}
+function buildBg() {
+  var th = THEMES[G.L.theme] || THEMES.forest, nm = G.L.theme || 'forest';
+  var rnd = seeded(G.mapIdx * 131 + (G.lvl + 2) * 17 + 5), c, r, d, q, b;
+  bgc = document.createElement('canvas'); bgc.width = W * S; bgc.height = H * S;
+  b = bgc.getContext('2d'); b.setTransform(S, 0, 0, S, 0, 0);
+  b.fillStyle = th.bg; b.fillRect(0, 0, W, H);
+  for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
+    if (G.cells[c + ',' + r]) continue;
+    var x = c * CELL + 3, y = r * CELL + 3, gr = b.createLinearGradient(0, y, 0, y + CELL - 6);
+    b.fillStyle = (c + r) % 2 ? th.t1 : th.t2; rrc(b, x, y, CELL - 6, CELL - 6, 8); b.fill();
+    gr.addColorStop(0, 'rgba(255,255,255,.07)'); gr.addColorStop(1, 'rgba(0,0,0,.18)'); b.fillStyle = gr; b.fill();
+    if (rnd() < .6) deco(b, nm, c * CELL + 16 + rnd() * (CELL - 32), r * CELL + 16 + rnd() * (CELL - 32), rnd);
+  }
+  function trace() { b.beginPath(); G.pts.forEach(function (p, i) { if (i) b.lineTo(p.x, p.y); else b.moveTo(p.x, p.y); }); }
+  b.lineJoin = 'round'; b.lineCap = 'round';
+  if (th.glow) { b.shadowColor = th.glow; b.shadowBlur = 20; }
+  trace(); b.strokeStyle = th.edge; b.lineWidth = CELL - 2; b.stroke(); b.shadowBlur = 0;
+  trace(); b.strokeStyle = th.path; b.lineWidth = CELL - 10; b.stroke();
+  trace(); b.strokeStyle = th.pathIn; b.lineWidth = CELL - 32; b.stroke();
+  b.setLineDash([10, 14]); trace(); b.strokeStyle = 'rgba(255,255,255,.12)'; b.lineWidth = 3; b.stroke(); b.setLineDash([]);
+  for (d = 10; d < G.total; d += 22) {
+    q = posAt(d); var off = (rnd() - .5) * (CELL - 30), pa = q.a + Math.PI / 2;
+    b.fillStyle = rnd() < .5 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.18)';
+    b.beginPath(); b.ellipse(q.x + Math.cos(pa) * off, q.y + Math.sin(pa) * off, 2 + rnd() * 3, 1.5 + rnd() * 2, 0, 0, 7); b.fill();
+  }
+  var s0 = G.pts[0], e0 = G.pts[G.pts.length - 1], rg;
+  rg = b.createRadialGradient(0, s0.y, 4, 0, s0.y, 56); rg.addColorStop(0, 'rgba(111,211,255,.9)'); rg.addColorStop(1, 'rgba(111,211,255,0)');
+  b.fillStyle = rg; b.fillRect(0, s0.y - 56, 56, 112); b.fillStyle = '#6fd3ff'; b.fillRect(0, s0.y - 34, 7, 68);
+  if (e0.x >= W) {
+    rg = b.createRadialGradient(W, e0.y, 4, W, e0.y, 56); rg.addColorStop(0, 'rgba(255,93,143,.9)'); rg.addColorStop(1, 'rgba(255,93,143,0)');
+    b.fillStyle = rg; b.fillRect(W - 56, e0.y - 56, 56, 112); b.fillStyle = '#ff5d8f'; b.fillRect(W - 9, e0.y - 34, 9, 68);
+  } else {
+    b.fillStyle = 'rgba(255,93,143,.25)'; b.beginPath(); b.arc(e0.x, e0.y, 44, 0, 7); b.fill();
+    b.fillStyle = '#2a1520'; b.strokeStyle = '#ff5d8f'; b.lineWidth = 4; b.beginPath();
+    for (d = 0; d < 6; d++) { var ha = Math.PI / 3 * d + Math.PI / 6; b.lineTo(e0.x + Math.cos(ha) * 28, e0.y + Math.sin(ha) * 28); }
+    b.closePath(); b.fill(); b.stroke(); b.fillStyle = '#ff5d8f'; b.beginPath(); b.arc(e0.x, e0.y, 9, 0, 7); b.fill();
+  }
+  rg = b.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .62); rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,.4)');
+  b.fillStyle = rg; b.fillRect(0, 0, W, H);
+}
+
 function draw() {
   g.setTransform(S, 0, 0, S, 0, 0);
   g.fillStyle = '#0b141d'; g.fillRect(0, 0, W, H);
   if (G.shake > 0) g.translate((Math.random() - .5) * 8, (Math.random() - .5) * 8);
   var c, r;
-  for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
-    if (G.cells[c + ',' + r]) continue;
-    g.fillStyle = '#122233'; rr(c * CELL + 3, r * CELL + 3, CELL - 6, CELL - 6, 8); g.fill();
-  }
-  g.lineJoin = 'round'; g.lineCap = 'butt';
-  g.beginPath(); G.pts.forEach(function (p, i) { if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); });
-  g.strokeStyle = '#2b2a2f'; g.lineWidth = CELL - 8; g.stroke();
-  g.setLineDash([10, 14]); g.strokeStyle = 'rgba(240,180,76,.28)'; g.lineWidth = 3; g.stroke(); g.setLineDash([]);
-  var s0 = G.pts[0], e0 = G.pts[G.pts.length - 1];
-  g.fillStyle = '#6fd3ff'; g.fillRect(0, s0.y - 34, 7, 68);
-  g.fillStyle = '#ff5d8f'; g.fillRect(W - 9, e0.y - 34, 9, 68);
+  g.drawImage(bgc, 0, 0, W, H);
 
   var key = null;
   if (G.hover && G.build && G.hover.c >= 0 && G.hover.r >= 0 && G.hover.c < COLS && G.hover.r < ROWS) key = G.hover.c + ',' + G.hover.r;
@@ -766,11 +939,11 @@ function draw() {
     drawTower(tw.type, tw.x, tw.y, tw.lvl, tw.aim, G.t, tw.type === 'mine' ? tw.t / T.every : tw.type === 'hunter' ? Math.min(1, (tw.kills || 0) / 50) : 0);
     if (tw.type === 'vault' && G.credits >= 5) {
       g.fillStyle = '#fff'; g.font = '700 13px Barlow, system-ui, sans-serif'; g.textAlign = 'center';
-      g.fillText('+' + Math.floor(G.credits / 5) + '%', tw.x, tw.y - 36);
+      g.fillText('+' + Math.floor(vaultBonus(tw.lvl) * 100) + '%', tw.x, tw.y - 36);
     }
     if (tw.type === 'hunter' && tw.kills > 0) {
       g.fillStyle = '#e8fff9'; g.font = '700 13px Barlow, system-ui, sans-serif'; g.textAlign = 'center';
-      g.fillText('+' + tw.kills * 2 + '%', tw.x, tw.y - 36);
+      g.fillText('+' + fmt(tw.kills * 2) + '%', tw.x, tw.y - 36);
     }
   });
   if (G.sel) {
