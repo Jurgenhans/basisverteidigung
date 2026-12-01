@@ -7,7 +7,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <title>Basisverteidigung</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Big+Shoulders+Display:wght@700;800;900&display=swap">
 <style>
 /* Layout: Kopfzeile mit Werten, Spielfeld mittig im 3:2-Format, darunter Turmleiste, Infofeld und Bedienung. */
@@ -89,7 +88,7 @@ html, body { overscroll-behavior: none; }
 .next { color: var(--mute); font-size: 13px; flex: 1 1 100%; }
 
 .ov { position: fixed; inset: 0; z-index: 20; overflow: auto; background: rgba(6, 11, 17, .94);
-  padding-block: max(20px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-bottom, 0px));
+  padding-block: 20px 24px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .sheet { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; zoom: .85; }
 .eyebrow { margin: 0; color: var(--amber); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; font-weight: 700; }
@@ -118,9 +117,9 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { padding: 0; }
 .app { position: fixed; z-index: 5; top: 0; right: 0; bottom: 0; width: var(--uiw, 260px); display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
   background: #0e1a26; border-left: 1px solid var(--line);
-  padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) 8px; }
+  padding: 8px max(8px, env(safe-area-inset-right, 0px)) 8px 8px; }
 body.portrait .app { top: auto; left: 0; width: auto; height: var(--uih, 320px); border-left: 0; border-top: 1px solid var(--line);
-  padding: 8px max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+  padding: 8px max(8px, env(safe-area-inset-right, 0px)) 8px max(8px, env(safe-area-inset-left, 0px)); }
 .app .hud { flex-direction: column; align-items: stretch; gap: 4px; flex: none; }
 .app .brand h1 { font-size: 16px; }
 .app .brand span { margin-top: 1px; font-size: 11px; }
@@ -144,7 +143,7 @@ body.portrait .app .bar { grid-template-columns: repeat(8, 1fr); }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
 
-<style>[hidden]{display:none!important}html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<style>[hidden]{display:none!important}html,body{padding-top:0!important;padding-bottom:0!important;margin:0}</style>
 </head>
 <body>
 <canvas id="cv" aria-label="Spielfeld"></canvas>
