@@ -41,7 +41,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 button { font: inherit; color: inherit; }
-.app { max-width: 1040px; margin: 0 auto; display: grid; gap: 10px; }
+/* Layout: siehe Block ganz unten */
 
 .hud { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: end; justify-content: space-between; }
 .brand { min-width: 0; }
@@ -55,10 +55,9 @@ button { font: inherit; color: inherit; }
 .stat.lf b { color: var(--mint); }
 .stat.lf.low b { color: var(--danger); }
 
-.stage { position: relative; justify-self: center; width: 100%; aspect-ratio: 16 / 10; max-width: calc((100svh - 250px) * 1.6); min-width: min(100%, 560px); }
-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border-radius: 10px; touch-action: none; background: var(--bg); }
+canvas { position: fixed; top: 0; left: 0; display: block; z-index: 0; touch-action: none; background: #0b141d; }
 html, body { overscroll-behavior: none; }
-.toast { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); max-width: 92%; text-align: center; background: rgba(11, 20, 29, .94); border: 1px solid var(--line); padding: 6px 12px; border-radius: 8px; font-weight: 600; pointer-events: none; }
+.toast { position: fixed; z-index: 10; left: 50%; top: 10px; transform: translateX(-50%); max-width: 92%; text-align: center; background: rgba(11, 20, 29, .94); border: 1px solid var(--line); padding: 6px 12px; border-radius: 8px; font-weight: 600; pointer-events: none; }
 
 .bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 6px; }
 @media (max-width: 560px) { .tb { padding: 6px 1px; } .tb .nm { font-size: 11px; letter-spacing: 0; } .tb .co { font-size: 12px; } }
@@ -92,7 +91,7 @@ html, body { overscroll-behavior: none; }
 .ov { position: fixed; inset: 0; z-index: 20; overflow: auto; background: rgba(6, 11, 17, .94);
   padding-block: max(20px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.sheet { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; }
+.sheet { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; zoom: .85; }
 .eyebrow { margin: 0; color: var(--amber); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; font-weight: 700; }
 .sheet h1 { margin: 0; font: 900 clamp(40px, 9vw, 68px)/.92 var(--display); letter-spacing: .03em; text-transform: uppercase; text-wrap: balance; }
 .sheet h2 { margin: 0; font: 800 15px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
@@ -113,43 +112,44 @@ html, body { overscroll-behavior: none; }
 .result { display: flex; flex-wrap: wrap; gap: 8px; }
 .result .btn { flex: 1 1 180px; }
 .bigstars { color: var(--amber); font-size: 36px; letter-spacing: .2em; }
-/* Tablet quer: Vollbild, das Spielfeld füllt den Schirm, die Bedienfelder schweben darüber */
-@media (orientation: landscape) and (min-width: 760px) {
-  html, body { height: 100%; overflow: hidden; }
-  body { padding: 0; }
-  .app { position: fixed; inset: 0; max-width: none; margin: 0; gap: 6px; pointer-events: none;
-    padding: max(6px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
-    grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto auto auto 1fr;
-    grid-template-areas: "hud hud" "free bar" "free info" "free ctl"; }
-  .stage { position: fixed; inset: 0; z-index: 0; grid-area: auto; width: auto; max-width: none; min-width: 0; aspect-ratio: auto; pointer-events: auto; }
-  canvas { border-radius: 0; }
-  .hud, .bar, .info, .ctl { position: relative; z-index: 1; pointer-events: auto; }
-  .hud { grid-area: hud; align-items: center; background: rgba(11,20,29,.72); padding: 4px 12px; border-radius: 10px; }
-  .brand h1 { font-size: 18px; }
-  .brand span { margin-top: 1px; font-size: 11px; }
-  .stat b { font-size: 22px; }
-  .bar { grid-area: bar; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-  .tb { min-height: 56px; padding: 5px 1px; background: rgba(21,39,56,.88); }
-  .tb svg { width: 24px; height: 24px; }
-  .tb .nm { font-size: 12px; letter-spacing: 0; }
-  .tb .co { font-size: 12px; }
-  .info { grid-area: info; min-height: 0; padding: 8px 10px; background: rgba(11,20,29,.78); border-radius: 10px; }
-  .info .txt { flex: 1 1 100%; }
-  .info .pn { font-size: 16px; }
-  .info .ps { font-size: 13px; }
-  .ctl { grid-area: ctl; align-content: start; gap: 6px; }
-  .btn { min-height: 42px; padding: 0 10px; font-size: 14px; }
-  .btn.primary { flex: 1 1 100%; font-size: 16px; }
-  .ctl .btn:not(.primary) { flex: 1 1 40%; }
-  .next { font-size: 12px; background: rgba(11,20,29,.72); padding: 4px 8px; border-radius: 8px; }
-}
+/* Layout: Das Spielfeld füllt den ganzen Schirm. Die Bedienleiste ist ein festes Feld rechts
+   (im Hochformat unten). Alle Maße kommen aus window.innerWidth/innerHeight (siehe resize()). */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { padding: 0; }
+.app { position: fixed; z-index: 5; top: 0; right: 0; bottom: 0; width: var(--uiw, 260px); display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
+  background: #0e1a26; border-left: 1px solid var(--line);
+  padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) 8px; }
+body.portrait .app { top: auto; left: 0; width: auto; height: var(--uih, 320px); border-left: 0; border-top: 1px solid var(--line);
+  padding: 8px max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+.app .hud { flex-direction: column; align-items: stretch; gap: 4px; flex: none; }
+.app .brand h1 { font-size: 16px; }
+.app .brand span { margin-top: 1px; font-size: 11px; }
+.app .stats { justify-content: space-between; gap: 8px; }
+.app .stat b { font-size: 20px; }
+.app .bar { grid-template-columns: repeat(4, 1fr); gap: 5px; flex: none; }
+body.portrait .app .bar { grid-template-columns: repeat(8, 1fr); }
+.app .tb { min-height: 54px; padding: 5px 1px; }
+.app .tb svg { width: 22px; height: 22px; }
+.app .tb .nm { font-size: 11px; letter-spacing: 0; }
+.app .tb .co { font-size: 12px; }
+.app .info { flex: none; padding: 8px 10px; }
+.app .info .txt { flex: 1 1 100%; }
+.app .info .pn { font-size: 15px; }
+.app .info .ps { font-size: 12px; }
+.app .ctl { flex: none; gap: 6px; }
+.app .btn { min-height: 42px; padding: 0 10px; font-size: 14px; }
+.app .btn.primary { flex: 1 1 100%; font-size: 16px; }
+.app .ctl .btn:not(.primary) { flex: 1 1 40%; }
+.app .next { font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
 
 <style>[hidden]{display:none!important}html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
 <body>
-<div class="app">
+<canvas id="cv" aria-label="Spielfeld"></canvas>
+<div class="toast" id="toast" hidden></div>
+<div class="app" id="ui">
   <header class="hud">
     <div class="brand"><h1>Basisverteidigung</h1><span id="lvlname">Level 1</span></div>
     <div class="stats">
@@ -158,11 +158,6 @@ html, body { overscroll-behavior: none; }
       <div class="stat"><b id="vWave">0/10</b><i>Welle</i></div>
     </div>
   </header>
-
-  <div class="stage">
-    <canvas id="cv" aria-label="Spielfeld"></canvas>
-    <div class="toast" id="toast" hidden></div>
-  </div>
 
   <section class="bar" id="bar" aria-label="Türme"></section>
   <section class="info" id="info" aria-live="polite"></section>
@@ -180,35 +175,53 @@ html, body { overscroll-behavior: none; }
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 
 <script>
+window.addEventListener('error', function (e) {
+  var d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99;background:#7a1020;color:#fff;font:14px sans-serif;padding:8px 12px';
+  d.textContent = 'Fehler: ' + e.message + ' (Zeile ' + e.lineno + ')';
+  (document.body || document.documentElement).appendChild(d);
+});
+</script>
+<script>
 (function () {
 'use strict';
 
 var $ = function (s) { return document.querySelector(s); };
 var W = 1280, H = 800, CELL = 80, COLS = 16, ROWS = 10;
 var cv = $('#cv'), g = cv.getContext('2d');
-var S = Math.min(1.5, window.devicePixelRatio || 1);
+var S = Math.min(2, window.devicePixelRatio || 1);
+cv.width = Math.round(W * S); cv.height = Math.round(H * S);
 var CW = W, CH = H, OX = 0, OY = 0;
 /* Der Canvas füllt die ganze Fläche. Das Spielfeld (W x H) wird in den freien Bereich eingepasst,
    der Rest ist Boden. Bedienfelder schweben im Querformat darüber. */
+var lastVW = 0, lastVH = 0;
 function resize() {
-  var stg = cv.parentElement, st = stg.getBoundingClientRect(), fixed = window.getComputedStyle(stg).position === 'fixed';
-  var al = 0, at = 0, ar = st.width, ab = st.height;
-  if (fixed) {
-    var hb = $('.hud').getBoundingClientRect(), bb = $('#bar').getBoundingClientRect();
-    at = hb.bottom - st.top + 4; ar = Math.max(200, bb.left - st.left - 6); al = 6; ab = st.height - 6;
+  try {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    if (!(vw > 100 && vh > 100)) return;
+    lastVW = vw; lastVH = vh;
+    var portrait = vw < vh * 1.05;
+    var uiW = portrait ? 0 : Math.max(230, Math.min(290, Math.round(vw * .24))), uiH = portrait ? Math.round(vh * .4) : 0;
+    document.body.className = portrait ? 'portrait' : '';
+    document.documentElement.style.setProperty('--uiw', uiW + 'px');
+    document.documentElement.style.setProperty('--uih', uiH + 'px');
+    cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
+    var aw = vw - uiW - 8, ah = vh - uiH - 8, k = Math.min(aw / W, ah / H);
+    var nCW = vw / k, nCH = vh / k, nOX = (4 + (aw - W * k) / 2) / k, nOY = (4 + (ah - H * k) / 2) / k;
+    var nS = k * Math.min(2, window.devicePixelRatio || 1), px = nCW * nS * nCH * nS;
+    if (px > 3.6e6) nS *= Math.sqrt(3.6e6 / px);
+    if (![nCW, nCH, nOX, nOY, nS].every(isFinite) || !(nS > 0)) throw new Error('Maß');
+    CW = nCW; CH = nCH; OX = nOX; OY = nOY; S = nS;
+    cv.width = Math.max(1, Math.round(CW * S)); cv.height = Math.max(1, Math.round(CH * S));
+    if (G && G.L) buildBg();
+  } catch (err) {
+    CW = W; CH = H; OX = 0; OY = 0; S = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * S); cv.height = Math.round(H * S);
   }
-  var aw = ar - al, ah = ab - at;
-  if (aw < 100 || ah < 100) return;
-  var k = Math.min(aw / W, ah / H);
-  CW = st.width / k; CH = st.height / k;
-  OX = (al + (aw - W * k) / 2) / k; OY = (at + (ah - H * k) / 2) / k;
-  S = k * Math.min(1.5, window.devicePixelRatio || 1);
-  cv.width = Math.max(1, Math.round(CW * S)); cv.height = Math.max(1, Math.round(CH * S));
-  if (G && G.L) buildBg();
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', function () { setTimeout(resize, 250); });
-if (window.ResizeObserver) { var ro = new ResizeObserver(resize); ro.observe(cv.parentElement); ro.observe($('.hud')); ro.observe($('#bar')); }
+
 
 /* ---------- Daten ---------- */
 var LEVELS = [
@@ -1128,7 +1141,7 @@ function drawAmbient() {
 function draw() {
   g.setTransform(S, 0, 0, S, 0, 0);
   var th_ = THEMES[G.L.theme] || THEMES.forest;
-  g.fillStyle = th_.t1; g.fillRect(0, 0, CW, CH); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, 0, CW, CH);
+  g.fillStyle = th_.t1; g.fillRect(0, 0, CW, CH); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(0, 0, CW, CH);
   g.translate(OX, OY);
   if (OX > 1 || OY > 1) { g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 2; g.strokeRect(0, 0, W, H); }
   if (G.shake > 0) g.translate((Math.random() - .5) * 8, (Math.random() - .5) * 8);
@@ -1231,13 +1244,15 @@ function loop(now) {
   requestAnimationFrame(loop);
   var real = Math.min(.1, (now - last) / 1000); last = now;
   if (!G) return;
+  if (window.innerWidth !== lastVW || window.innerHeight !== lastVH) resize();
   if (G.toastT > 0) { G.toastT -= real; if (G.toastT <= 0) toastEl.hidden = true; }
   if (!G.over && !G.paused && !G.menu) {
     var dt = Math.min(.05, real);
     var t0_ = performance.now();
     for (var i = 0; i < G.speed; i++) { step(dt); if (i > 2 && performance.now() - t0_ > 22) break; }
   }
-  draw(); refresh(false);
+  try { draw(); } catch (err) { if (!G.errT || now - G.errT > 2500) { G.errT = now; toast('Grafikfehler: ' + err.message); } }
+  try { refresh(false); } catch (err2) {}
 }
 
 resize();

@@ -1,4 +1,4 @@
-var CACHE = 'basisverteidigung-v6';
+var CACHE = 'basisverteidigung-v9';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
