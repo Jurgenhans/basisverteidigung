@@ -1,0 +1,34 @@
+name: Zip entpacken
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  entpacken:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ZIP entpacken
+        run: |
+          unzip -o basisverteidigung-main.zip -d _entpackt
+          rm -rf _entpackt/basisverteidigung-main/.github
+          cp -a _entpackt/basisverteidigung-main/. .
+          rm -rf _entpackt
+
+      - name: Änderungen speichern
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "ZIP entpackt" || echo "Nichts zu speichern"
+          git push
+
+      - name: APK-Build starten
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run android.yml || echo "android.yml nicht gefunden"
